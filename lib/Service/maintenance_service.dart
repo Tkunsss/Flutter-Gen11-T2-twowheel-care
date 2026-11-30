@@ -44,11 +44,11 @@ class MaintenanceService {
       throw ArgumentError('Distance cannot be negative');
     }
 
-    if (newKilometers < vehicle.odometerKm) {
+    if (newKilometers < vehicle.odometerKilometers) {
       throw ArgumentError('Distance cannot be lower than the current value');
     }
 
-    vehicle.odometerKm = newKilometers;
+    vehicle.odometerKilometers = newKilometers;
   }
 
   // Record a task only after it has a schedule; optional currentDateTime helps
@@ -73,7 +73,7 @@ class MaintenanceService {
     final record = MaintenanceRecord(
       taskName: taskName,
       date: serviceDate,
-      odometerKm: vehicle.odometerKm,
+      odometerKilometers: vehicle.odometerKilometers,
       expense: expense,
     );
 
@@ -90,16 +90,20 @@ class MaintenanceService {
   ) {
     final latestRecord = vehicle.lastRecordFor(schedule.taskName);
 
-    final startingKilometers = latestRecord?.odometerKm ?? 0;
+    final startingKilometers = latestRecord?.odometerKilometers ?? 0;
     final intervalStartDate = latestRecord?.date ?? vehicle.registeredAt;
 
-    final kilometersUntilDueSoon = schedule.intervalKm == null
+    final kilometersUntilDueSoon = schedule.intervalKilometers == null
         ? null
-        : startingKilometers + schedule.intervalKm! - vehicle.odometerKm;
+        : startingKilometers +
+              schedule.intervalKilometers! -
+              vehicle.odometerKilometers;
 
-    final kilometersUntilOverdue = schedule.maxIntervalKm == null
+    final kilometersUntilOverdue = schedule.maxIntervalKilometers == null
         ? kilometersUntilDueSoon
-        : startingKilometers + schedule.maxIntervalKm! - vehicle.odometerKm;
+        : startingKilometers +
+              schedule.maxIntervalKilometers! -
+              vehicle.odometerKilometers;
 
     final dueSoonDate = schedule.intervalMonths == null
         ? null

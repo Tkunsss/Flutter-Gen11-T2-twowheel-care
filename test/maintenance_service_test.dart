@@ -19,26 +19,30 @@ void main() {
 
     // Create a motorcycle object with an initial registration date.
     bike = Vehicle(
-      id: 'v1',
+      identifier: 'vehicleOne',
       name: 'Honda Xr230',
       type: VehicleType.motorcycle,
       registeredAt: DateTime(2026, 1, 1),
     );
 
-    // Add an oil change schedule after every 3000 km or 6 months.
+    // Add an oil change schedule after every 3000 kilometers or 6 months.
     service.addSchedule(
       bike,
-      MaintenanceSchedule('Oil change', intervalKm: 3000, intervalMonths: 6),
+      MaintenanceSchedule(
+        'Oil change',
+        intervalKilometers: 3000,
+        intervalMonths: 6,
+      ),
     );
 
-    // Add a brake check schedule after every 10000 km.
+    // Add a brake check schedule after every 10000 kilometers.
     service.addSchedule(
       bike,
-      MaintenanceSchedule('Brake check', intervalKm: 10000),
+      MaintenanceSchedule('Brake check', intervalKilometers: 10000),
     );
   });
 
-  //Normal 
+  //Normal
 
   test('records maintenance with expense and sums total', () {
     service.updateOdometer(bike, 1000);
@@ -74,7 +78,7 @@ void main() {
     final due = service.getDueReminders(bike, now);
 
     // Only "Oil change" should be returned because the brake task
-    expect(due.map((s) => s.taskName), ['Oil change']);
+    expect(due.map((schedule) => schedule.taskName), ['Oil change']);
   });
 
   // Invalid
@@ -120,16 +124,16 @@ void main() {
     expect(
       () => service.addSchedule(
         bike,
-        MaintenanceSchedule('Oil change', intervalKm: 1000),
+        MaintenanceSchedule('Oil change', intervalKilometers: 1000),
       ),
       throwsA(isA<StateError>()),
     );
   });
 
-  //Boundary 
+  //Boundary
 
-  test('status is dueSoon at 100 km before interval', () {
-    // This is exactly 100 km below the 3000 km oil interval.
+  test('status is dueSoon at 100 kilometers before interval', () {
+    // This is exactly 100 kilometers below the 3000 kilometers oil interval.
     service.updateOdometer(bike, 2900);
 
     expect(
@@ -138,7 +142,7 @@ void main() {
     );
   });
 
-  test('status is overdue exactly at the interval (3100 km)', () {
+  test('status is overdue exactly at the interval (3100 kilometers)', () {
     service.updateOdometer(bike, 3100);
 
     // the schedule is overdue.
@@ -150,15 +154,15 @@ void main() {
 
   test('range schedule is due soon at minimum and overdue at maximum', () {
     final rangeBike = Vehicle(
-      id: 'v2',
+      identifier: 'vehicleTwo',
       name: 'Range motorcycle',
       type: VehicleType.motorcycle,
       registeredAt: DateTime(2026, 1, 1),
     );
     final rangeSchedule = MaintenanceSchedule(
       'Chain',
-      intervalKm: 500,
-      maxIntervalKm: 1000,
+      intervalKilometers: 500,
+      maxIntervalKilometers: 1000,
     );
     service.addSchedule(rangeBike, rangeSchedule);
 
@@ -177,13 +181,13 @@ void main() {
 
   test('loads motorcycle or bicycle default schedules for vehicle type', () {
     final motorcycle = Vehicle(
-      id: 'm1',
+      identifier: 'motorcycleOne',
       name: 'Motorcycle',
       type: VehicleType.motorcycle,
       registeredAt: DateTime(2026, 1, 1),
     );
     final bicycle = Vehicle(
-      id: 'b1',
+      identifier: 'bicycleOne',
       name: 'Bicycle',
       type: VehicleType.bicycle,
       registeredAt: DateTime(2026, 1, 1),
@@ -195,11 +199,15 @@ void main() {
     expect(motorcycle.schedules, isNotEmpty);
     expect(bicycle.schedules, isNotEmpty);
     expect(
-      motorcycle.schedules.any((s) => s.taskName == 'Engine oil & oil filter'),
+      motorcycle.schedules.any(
+        (schedule) => schedule.taskName == 'Engine oil & oil filter',
+      ),
       isTrue,
     );
     expect(
-      bicycle.schedules.any((s) => s.taskName == 'Chain stretch check'),
+      bicycle.schedules.any(
+        (schedule) => schedule.taskName == 'Chain stretch check',
+      ),
       isTrue,
     );
   });

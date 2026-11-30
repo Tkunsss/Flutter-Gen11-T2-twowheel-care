@@ -3,26 +3,31 @@ import 'maintenance_schedule.dart';
 import 'maintenance_record.dart';
 
 class Vehicle {
-  final String id;
+  final String identifier;
   String name;
   final VehicleType type;
   final DateTime registeredAt;
-  int odometerKm;
+  int odometerKilometers;
   final List<MaintenanceSchedule> schedules = [];
   final List<MaintenanceRecord> records = [];
 
   Vehicle({
-    required this.id,
+    required this.identifier,
     required this.name,
     required this.type,
     required this.registeredAt,
-    this.odometerKm = 0,
+    this.odometerKilometers = 0,
   });
 
   MaintenanceRecord? lastRecordFor(String taskName) {
-    final list = records.where((r) => r.taskName == taskName).toList();
+    final list = records
+        .where((record) => record.taskName == taskName)
+        .toList();
     if (list.isEmpty) return null;
-    list.sort((a, b) => b.date.compareTo(a.date));
+    list.sort(
+      (earlierRecord, laterRecord) =>
+          laterRecord.date.compareTo(earlierRecord.date),
+    );
     return list.first;
   }
 }

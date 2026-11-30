@@ -4,25 +4,28 @@ enum MaintenanceStatus { ok, dueSoon, overdue }
 
 class MaintenanceSchedule {
   final String taskName;
-  final int? intervalKm;
-  final int? maxIntervalKm;
+  final int? intervalKilometers;
+  final int? maxIntervalKilometers;
   final int? intervalMonths;
   final int? maxIntervalMonths;
 
   MaintenanceSchedule(
     this.taskName, {
-    this.intervalKm,
-    this.maxIntervalKm,
+    this.intervalKilometers,
+    this.maxIntervalKilometers,
     this.intervalMonths,
     this.maxIntervalMonths,
   }) {
     if (taskName.trim().isEmpty) throw ArgumentError('Task name is required');
-    if ((intervalKm ?? 0) <= 0 && (intervalMonths ?? 0) <= 0) {
-      throw ArgumentError('Set a positive interval in km or months');
+    if ((intervalKilometers ?? 0) <= 0 && (intervalMonths ?? 0) <= 0) {
+      throw ArgumentError('Set a positive interval in kilometers or months');
     }
-    if (maxIntervalKm != null &&
-        (intervalKm == null || maxIntervalKm! < intervalKm!)) {
-      throw ArgumentError('Maximum km interval must not be lower than minimum');
+    if (maxIntervalKilometers != null &&
+        (intervalKilometers == null ||
+            maxIntervalKilometers! < intervalKilometers!)) {
+      throw ArgumentError(
+        'Maximum kilometer interval must not be lower than minimum',
+      );
     }
     if (maxIntervalMonths != null &&
         (intervalMonths == null || maxIntervalMonths! < intervalMonths!)) {
@@ -35,74 +38,330 @@ class MaintenanceSchedule {
   static List<MaintenanceSchedule> defaultsFor(VehicleType type) {
     if (type == VehicleType.motorcycle) {
       return [
-        MaintenanceSchedule('Drive chain', intervalKm: 500, maxIntervalKm: 1000),
-        MaintenanceSchedule('Tire pressure & tread check', intervalKm: 500, maxIntervalKm: 1000),
-        MaintenanceSchedule('Break-in engine oil & oil filter', intervalKm: 1000),
-        MaintenanceSchedule('Engine air filter - foam/cotton', intervalKm: 3000, maxIntervalKm: 5000),
-        MaintenanceSchedule('Engine oil & oil filter', intervalKm: 3000, maxIntervalKm: 6000),
-        MaintenanceSchedule('Clutch & throttle cables - lubrication', intervalKm: 5000),
-        MaintenanceSchedule('Wheel spokes', intervalKm: 5000, maxIntervalKm: 10000),
-        MaintenanceSchedule('Pivot bolts', intervalKm: 6000, maxIntervalKm: 10000),
-        MaintenanceSchedule('Oil strainer / mesh screen', intervalKm: 6000, maxIntervalKm: 12000),
-        MaintenanceSchedule('Front & rear tires', intervalKm: 8000, maxIntervalKm: 15000),
-        MaintenanceSchedule('Inner tubes & rim strips', intervalKm: 8000, maxIntervalKm: 15000),
-        MaintenanceSchedule('Copper/nickel spark plug', intervalKm: 10000, maxIntervalKm: 12000),
-        MaintenanceSchedule('Brake pads', intervalKm: 10000, maxIntervalKm: 20000),
-        MaintenanceSchedule('Valve clearances - air-cooled engine', intervalKm: 12000, maxIntervalKm: 16000),
-        MaintenanceSchedule('Paper air filter', intervalKm: 12000, maxIntervalKm: 20000),
-        MaintenanceSchedule('Steering head & swingarm/linkage bearings', intervalKm: 15000, maxIntervalKm: 20000),
-        MaintenanceSchedule('Front fork oil', intervalKm: 15000, maxIntervalKm: 25000),
-        MaintenanceSchedule('Fork seals & dust wipers', intervalKm: 15000, maxIntervalKm: 30000),
-        MaintenanceSchedule('Clutch & throttle cables - replacement', intervalKm: 20000),
-        MaintenanceSchedule('Drive chain & sprockets', intervalKm: 20000, maxIntervalKm: 30000),
-        MaintenanceSchedule('Chain slider / guide', intervalKm: 20000, maxIntervalKm: 30000),
-        MaintenanceSchedule('Brake fluid & hydraulic clutch fluid', intervalKm: 20000, maxIntervalKm: 30000),
-        MaintenanceSchedule('Iridium spark plug', intervalKm: 20000, maxIntervalKm: 30000),
-        MaintenanceSchedule('Wheel bearings & dust seals', intervalKm: 20000, maxIntervalKm: 30000),
-        MaintenanceSchedule('Handgrips & footpeg rubbers', intervalKm: 20000, maxIntervalKm: 30000),
-        MaintenanceSchedule('Fuel filter', intervalKm: 20000, maxIntervalKm: 40000),
-        MaintenanceSchedule('Valve clearances - liquid-cooled engine', intervalKm: 24000, maxIntervalKm: 40000),
-        MaintenanceSchedule('Cush drive rubbers', intervalKm: 25000, maxIntervalKm: 40000),
-        MaintenanceSchedule('Steering head bearings - replacement', intervalKm: 30000),
-        MaintenanceSchedule('Engine coolant', intervalKm: 30000, maxIntervalKm: 40000),
-        MaintenanceSchedule('Fuel hoses & vacuum lines', intervalKm: 30000, maxIntervalKm: 40000),
-        MaintenanceSchedule('Rear shock absorber', intervalKm: 30000, maxIntervalKm: 50000),
-        MaintenanceSchedule('Clutch friction & steel plates', intervalKm: 30000, maxIntervalKm: 60000),
-        MaintenanceSchedule('Rubber brake hoses & caliper/master cylinder seals', intervalKm: 40000, maxIntervalKm: 50000),
-        MaintenanceSchedule('Radiator hoses', intervalKm: 40000, maxIntervalKm: 50000),
-        MaintenanceSchedule('Brake rotors / discs', intervalKm: 40000, maxIntervalKm: 60000),
-        MaintenanceSchedule('Timing chain & tensioner', intervalKm: 50000, maxIntervalKm: 80000),
-        MaintenanceSchedule('Piston rings & top-end gaskets', intervalKm: 50000, maxIntervalKm: 100000),
-        MaintenanceSchedule('Battery', intervalMonths: 24, maxIntervalMonths: 48),
-        MaintenanceSchedule('Tires - age replacement', intervalMonths: 60, maxIntervalMonths: 72),
+        MaintenanceSchedule(
+          'Drive chain',
+          intervalKilometers: 500,
+          maxIntervalKilometers: 1000,
+        ),
+        MaintenanceSchedule(
+          'Tire pressure & tread check',
+          intervalKilometers: 500,
+          maxIntervalKilometers: 1000,
+        ),
+        MaintenanceSchedule(
+          'Break-in engine oil & oil filter',
+          intervalKilometers: 1000,
+        ),
+        MaintenanceSchedule(
+          'Engine air filter - foam/cotton',
+          intervalKilometers: 3000,
+          maxIntervalKilometers: 5000,
+        ),
+        MaintenanceSchedule(
+          'Engine oil & oil filter',
+          intervalKilometers: 3000,
+          maxIntervalKilometers: 6000,
+        ),
+        MaintenanceSchedule(
+          'Clutch & throttle cables - lubrication',
+          intervalKilometers: 5000,
+        ),
+        MaintenanceSchedule(
+          'Wheel spokes',
+          intervalKilometers: 5000,
+          maxIntervalKilometers: 10000,
+        ),
+        MaintenanceSchedule(
+          'Pivot bolts',
+          intervalKilometers: 6000,
+          maxIntervalKilometers: 10000,
+        ),
+        MaintenanceSchedule(
+          'Oil strainer / mesh screen',
+          intervalKilometers: 6000,
+          maxIntervalKilometers: 12000,
+        ),
+        MaintenanceSchedule(
+          'Front & rear tires',
+          intervalKilometers: 8000,
+          maxIntervalKilometers: 15000,
+        ),
+        MaintenanceSchedule(
+          'Inner tubes & rim strips',
+          intervalKilometers: 8000,
+          maxIntervalKilometers: 15000,
+        ),
+        MaintenanceSchedule(
+          'Copper/nickel spark plug',
+          intervalKilometers: 10000,
+          maxIntervalKilometers: 12000,
+        ),
+        MaintenanceSchedule(
+          'Brake pads',
+          intervalKilometers: 10000,
+          maxIntervalKilometers: 20000,
+        ),
+        MaintenanceSchedule(
+          'Valve clearances - air-cooled engine',
+          intervalKilometers: 12000,
+          maxIntervalKilometers: 16000,
+        ),
+        MaintenanceSchedule(
+          'Paper air filter',
+          intervalKilometers: 12000,
+          maxIntervalKilometers: 20000,
+        ),
+        MaintenanceSchedule(
+          'Steering head & swingarm/linkage bearings',
+          intervalKilometers: 15000,
+          maxIntervalKilometers: 20000,
+        ),
+        MaintenanceSchedule(
+          'Front fork oil',
+          intervalKilometers: 15000,
+          maxIntervalKilometers: 25000,
+        ),
+        MaintenanceSchedule(
+          'Fork seals & dust wipers',
+          intervalKilometers: 15000,
+          maxIntervalKilometers: 30000,
+        ),
+        MaintenanceSchedule(
+          'Clutch & throttle cables - replacement',
+          intervalKilometers: 20000,
+        ),
+        MaintenanceSchedule(
+          'Drive chain & sprockets',
+          intervalKilometers: 20000,
+          maxIntervalKilometers: 30000,
+        ),
+        MaintenanceSchedule(
+          'Chain slider / guide',
+          intervalKilometers: 20000,
+          maxIntervalKilometers: 30000,
+        ),
+        MaintenanceSchedule(
+          'Brake fluid & hydraulic clutch fluid',
+          intervalKilometers: 20000,
+          maxIntervalKilometers: 30000,
+        ),
+        MaintenanceSchedule(
+          'Iridium spark plug',
+          intervalKilometers: 20000,
+          maxIntervalKilometers: 30000,
+        ),
+        MaintenanceSchedule(
+          'Wheel bearings & dust seals',
+          intervalKilometers: 20000,
+          maxIntervalKilometers: 30000,
+        ),
+        MaintenanceSchedule(
+          'Handgrips & footpeg rubbers',
+          intervalKilometers: 20000,
+          maxIntervalKilometers: 30000,
+        ),
+        MaintenanceSchedule(
+          'Fuel filter',
+          intervalKilometers: 20000,
+          maxIntervalKilometers: 40000,
+        ),
+        MaintenanceSchedule(
+          'Valve clearances - liquid-cooled engine',
+          intervalKilometers: 24000,
+          maxIntervalKilometers: 40000,
+        ),
+        MaintenanceSchedule(
+          'Cush drive rubbers',
+          intervalKilometers: 25000,
+          maxIntervalKilometers: 40000,
+        ),
+        MaintenanceSchedule(
+          'Steering head bearings - replacement',
+          intervalKilometers: 30000,
+        ),
+        MaintenanceSchedule(
+          'Engine coolant',
+          intervalKilometers: 30000,
+          maxIntervalKilometers: 40000,
+        ),
+        MaintenanceSchedule(
+          'Fuel hoses & vacuum lines',
+          intervalKilometers: 30000,
+          maxIntervalKilometers: 40000,
+        ),
+        MaintenanceSchedule(
+          'Rear shock absorber',
+          intervalKilometers: 30000,
+          maxIntervalKilometers: 50000,
+        ),
+        MaintenanceSchedule(
+          'Clutch friction & steel plates',
+          intervalKilometers: 30000,
+          maxIntervalKilometers: 60000,
+        ),
+        MaintenanceSchedule(
+          'Rubber brake hoses & caliper/master cylinder seals',
+          intervalKilometers: 40000,
+          maxIntervalKilometers: 50000,
+        ),
+        MaintenanceSchedule(
+          'Radiator hoses',
+          intervalKilometers: 40000,
+          maxIntervalKilometers: 50000,
+        ),
+        MaintenanceSchedule(
+          'Brake rotors / discs',
+          intervalKilometers: 40000,
+          maxIntervalKilometers: 60000,
+        ),
+        MaintenanceSchedule(
+          'Timing chain & tensioner',
+          intervalKilometers: 50000,
+          maxIntervalKilometers: 80000,
+        ),
+        MaintenanceSchedule(
+          'Piston rings & top-end gaskets',
+          intervalKilometers: 50000,
+          maxIntervalKilometers: 100000,
+        ),
+        MaintenanceSchedule(
+          'Battery',
+          intervalMonths: 24,
+          maxIntervalMonths: 48,
+        ),
+        MaintenanceSchedule(
+          'Tires - age replacement',
+          intervalMonths: 60,
+          maxIntervalMonths: 72,
+        ),
       ];
     }
 
-   return [
-      MaintenanceSchedule('Tire air pressure', intervalKm: 50, maxIntervalKm: 100),
-      MaintenanceSchedule('Chain - wipe & lube', intervalKm: 150, maxIntervalKm: 300),
-      MaintenanceSchedule('Bolt & axle check', intervalKm: 500, maxIntervalKm: 1000),
-      MaintenanceSchedule('Wheel trueness & spoke tension', intervalKm: 500, maxIntervalKm: 1000),
-      MaintenanceSchedule('Tubeless tire sealant', intervalKm: 1000, maxIntervalKm: 2000, intervalMonths: 3, maxIntervalMonths: 6),
-      MaintenanceSchedule('Brake pads', intervalKm: 1500, maxIntervalKm: 3000),
-      MaintenanceSchedule('Derailleur & brake cable tension', intervalKm: 1500, maxIntervalKm: 3000),
-      MaintenanceSchedule('Front suspension lower-leg service', intervalKm: 2000, maxIntervalKm: 3000),
-      MaintenanceSchedule('Chain stretch check', intervalKm: 2000, maxIntervalKm: 4000),
-      MaintenanceSchedule('Rear tire', intervalKm: 3000, maxIntervalKm: 5000),
-      MaintenanceSchedule('Handlebar tape or grips', intervalKm: 3000, maxIntervalKm: 5000),
-      MaintenanceSchedule('Hydraulic disc brake fluid', intervalKm: 3000, maxIntervalKm: 6000, intervalMonths: 12, maxIntervalMonths: 24),
-      MaintenanceSchedule('Shift & brake cables and housing', intervalKm: 4000, maxIntervalKm: 6000),
-      MaintenanceSchedule('Front tire', intervalKm: 4000, maxIntervalKm: 8000),
-      MaintenanceSchedule('Rear suspension air-can service', intervalKm: 5000, maxIntervalKm: 8000),
-      MaintenanceSchedule('Cassette / rear sprockets', intervalKm: 5000, maxIntervalKm: 10000),
-      MaintenanceSchedule('Headset bearings', intervalKm: 5000, maxIntervalKm: 10000),
-      MaintenanceSchedule('Bottom bracket bearings', intervalKm: 5000, maxIntervalKm: 10000),
-      MaintenanceSchedule('Wheel hub bearings & freehub', intervalKm: 5000, maxIntervalKm: 10000),
-      MaintenanceSchedule('Pedal bearings & cleats', intervalKm: 5000, maxIntervalKm: 10000),
-      MaintenanceSchedule('Brake rotors', intervalKm: 6000, maxIntervalKm: 10000),
-      MaintenanceSchedule('Derailleur pulleys', intervalKm: 6000, maxIntervalKm: 10000),
-      MaintenanceSchedule('Front chainrings', intervalKm: 10000, maxIntervalKm: 15000),
-      MaintenanceSchedule('Tires & inner tubes - age replacement', intervalMonths: 36, maxIntervalMonths: 60),
+    return [
+      MaintenanceSchedule(
+        'Tire air pressure',
+        intervalKilometers: 50,
+        maxIntervalKilometers: 100,
+      ),
+      MaintenanceSchedule(
+        'Chain - wipe & lube',
+        intervalKilometers: 150,
+        maxIntervalKilometers: 300,
+      ),
+      MaintenanceSchedule(
+        'Bolt & axle check',
+        intervalKilometers: 500,
+        maxIntervalKilometers: 1000,
+      ),
+      MaintenanceSchedule(
+        'Wheel trueness & spoke tension',
+        intervalKilometers: 500,
+        maxIntervalKilometers: 1000,
+      ),
+      MaintenanceSchedule(
+        'Tubeless tire sealant',
+        intervalKilometers: 1000,
+        maxIntervalKilometers: 2000,
+        intervalMonths: 3,
+        maxIntervalMonths: 6,
+      ),
+      MaintenanceSchedule(
+        'Brake pads',
+        intervalKilometers: 1500,
+        maxIntervalKilometers: 3000,
+      ),
+      MaintenanceSchedule(
+        'Derailleur & brake cable tension',
+        intervalKilometers: 1500,
+        maxIntervalKilometers: 3000,
+      ),
+      MaintenanceSchedule(
+        'Front suspension lower-leg service',
+        intervalKilometers: 2000,
+        maxIntervalKilometers: 3000,
+      ),
+      MaintenanceSchedule(
+        'Chain stretch check',
+        intervalKilometers: 2000,
+        maxIntervalKilometers: 4000,
+      ),
+      MaintenanceSchedule(
+        'Rear tire',
+        intervalKilometers: 3000,
+        maxIntervalKilometers: 5000,
+      ),
+      MaintenanceSchedule(
+        'Handlebar tape or grips',
+        intervalKilometers: 3000,
+        maxIntervalKilometers: 5000,
+      ),
+      MaintenanceSchedule(
+        'Hydraulic disc brake fluid',
+        intervalKilometers: 3000,
+        maxIntervalKilometers: 6000,
+        intervalMonths: 12,
+        maxIntervalMonths: 24,
+      ),
+      MaintenanceSchedule(
+        'Shift & brake cables and housing',
+        intervalKilometers: 4000,
+        maxIntervalKilometers: 6000,
+      ),
+      MaintenanceSchedule(
+        'Front tire',
+        intervalKilometers: 4000,
+        maxIntervalKilometers: 8000,
+      ),
+      MaintenanceSchedule(
+        'Rear suspension air-can service',
+        intervalKilometers: 5000,
+        maxIntervalKilometers: 8000,
+      ),
+      MaintenanceSchedule(
+        'Cassette / rear sprockets',
+        intervalKilometers: 5000,
+        maxIntervalKilometers: 10000,
+      ),
+      MaintenanceSchedule(
+        'Headset bearings',
+        intervalKilometers: 5000,
+        maxIntervalKilometers: 10000,
+      ),
+      MaintenanceSchedule(
+        'Bottom bracket bearings',
+        intervalKilometers: 5000,
+        maxIntervalKilometers: 10000,
+      ),
+      MaintenanceSchedule(
+        'Wheel hub bearings & freehub',
+        intervalKilometers: 5000,
+        maxIntervalKilometers: 10000,
+      ),
+      MaintenanceSchedule(
+        'Pedal bearings & cleats',
+        intervalKilometers: 5000,
+        maxIntervalKilometers: 10000,
+      ),
+      MaintenanceSchedule(
+        'Brake rotors',
+        intervalKilometers: 6000,
+        maxIntervalKilometers: 10000,
+      ),
+      MaintenanceSchedule(
+        'Derailleur pulleys',
+        intervalKilometers: 6000,
+        maxIntervalKilometers: 10000,
+      ),
+      MaintenanceSchedule(
+        'Front chainrings',
+        intervalKilometers: 10000,
+        maxIntervalKilometers: 15000,
+      ),
+      MaintenanceSchedule(
+        'Tires & inner tubes - age replacement',
+        intervalMonths: 36,
+        maxIntervalMonths: 60,
+      ),
     ];
   }
 }
