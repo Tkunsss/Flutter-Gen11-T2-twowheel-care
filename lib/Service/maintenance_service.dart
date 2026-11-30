@@ -5,17 +5,18 @@ import '../model/expense.dart';
 import '../model/vehicle_type.dart';
 
 class MaintenanceService {
+  // Change these values to adjust how early distance- and date-based reminders appear.
   static const int dueSoonKilometers = 200;
   static const int dueSoonDays = 14;
 
-  // Get default schedules based on vehicle type.
+  // Default schedule data is maintained in model/maintenance_schedule.dart.
   static List<MaintenanceSchedule> defaultSchedulesFor(
     VehicleType vehicleType,
   ) {
     return MaintenanceSchedule.defaultsFor(vehicleType);
   }
 
-  // Load default schedules without adding duplicates.
+  // Call when setting up a vehicle to add its type's defaults only once.
   void loadDefaultSchedules(Vehicle vehicle) {
     for (final schedule in MaintenanceSchedule.defaultsFor(vehicle.type)) {
       if (!vehicle.schedules.any(
@@ -26,7 +27,7 @@ class MaintenanceService {
     }
   }
 
-  // Add a new maintenance schedule.
+  // Add a user-selected schedule; duplicate task names are not allowed.
   void addSchedule(Vehicle vehicle, MaintenanceSchedule schedule) {
     if (vehicle.schedules.any(
       (existingSchedule) => existingSchedule.taskName == schedule.taskName,
@@ -37,7 +38,7 @@ class MaintenanceService {
     vehicle.schedules.add(schedule);
   }
 
-  // Update the vehicle's odometer.
+  // Change the validation below if odometer update rules need to change.
   void updateOdometer(Vehicle vehicle, int newKilometers) {
     if (newKilometers < 0) {
       throw ArgumentError('Distance cannot be negative');
@@ -50,7 +51,8 @@ class MaintenanceService {
     vehicle.odometerKm = newKilometers;
   }
 
-  // Save a completed maintenance task.
+  // Record a task only after it has a schedule; optional currentDateTime helps
+  // tests use a fixed clock instead of depending on the real current date.
   MaintenanceRecord recordMaintenance(
     Vehicle vehicle,
     String taskName,
@@ -79,7 +81,8 @@ class MaintenanceService {
     return record;
   }
 
-  // Check the current status of a maintenance task.
+  // Change the dueSoon and overdue rules here. The minimum interval starts the
+  // due-soon period; a maximum interval, when provided, marks the task overdue.
   MaintenanceStatus getStatus(
     Vehicle vehicle,
     MaintenanceSchedule schedule,
@@ -129,7 +132,7 @@ class MaintenanceService {
     return MaintenanceStatus.ok;
   }
 
-  // Get schedules that need attention.
+  // Uses getStatus so reminder lists follow the same status rules.
   List<MaintenanceSchedule> getDueReminders(
     Vehicle vehicle,
     DateTime currentDateTime,
@@ -143,7 +146,7 @@ class MaintenanceService {
         .toList();
   }
 
-  // Calculate the total maintenance cost.
+  // Change this calculation if expenses gain other cost fields or currencies.
   double calculateTotalExpenses(Vehicle vehicle) {
     return vehicle.records.fold(
       0.0,
@@ -151,7 +154,7 @@ class MaintenanceService {
     );
   }
 
-  // Get maintenance history, newest record first.
+  // Returns a sorted copy, leaving the vehicle's stored record order unchanged.
   List<MaintenanceRecord> getHistory(Vehicle vehicle) {
     final historyRecords = List<MaintenanceRecord>.of(vehicle.records);
     historyRecords.sort(
@@ -161,7 +164,7 @@ class MaintenanceService {
     return historyRecords;
   }
 
-  // Remove a maintenance schedule.
+  // Remove by task name; change this method if schedules later need identifiers.
   void removeSchedule(Vehicle vehicle, String taskName) {
     final originalScheduleCount = vehicle.schedules.length;
 
