@@ -49,7 +49,7 @@ void main() {
       'Oil change',
       DateTime(2026, 1, 20),
       expense: Expense(15),
-      now: now,
+      currentDateTime: now,
     );
 
     // Confirm that one maintenance record was created.
@@ -86,7 +86,7 @@ void main() {
         bike,
         'Tire change',
         DateTime(2026, 1, 20),
-        now: now,
+        currentDateTime: now,
       ),
       throwsA(isA<ArgumentError>()),
     );
@@ -99,7 +99,7 @@ void main() {
         bike,
         'Oil change',
         DateTime(2026, 3, 1),
-        now: now,
+        currentDateTime: now,
       ),
       throwsA(isA<ArgumentError>()),
     );
@@ -145,6 +145,62 @@ void main() {
     expect(
       service.getStatus(bike, bike.schedules[0], now),
       MaintenanceStatus.overdue,
+    );
+  });
+
+  test('range schedule is due soon at minimum and overdue at maximum', () {
+    final rangeBike = Vehicle(
+      id: 'v2',
+      name: 'Range motorcycle',
+      type: VehicleType.motorcycle,
+      registeredAt: DateTime(2026, 1, 1),
+    );
+    final rangeSchedule = MaintenanceSchedule(
+      'Chain',
+      intervalKm: 500,
+      maxIntervalKm: 1000,
+    );
+    service.addSchedule(rangeBike, rangeSchedule);
+
+    service.updateOdometer(rangeBike, 500);
+    expect(
+      service.getStatus(rangeBike, rangeSchedule, now),
+      MaintenanceStatus.dueSoon,
+    );
+
+    service.updateOdometer(rangeBike, 1000);
+    expect(
+      service.getStatus(rangeBike, rangeSchedule, now),
+      MaintenanceStatus.overdue,
+    );
+  });
+
+  test('loads motorcycle or bicycle default schedules for vehicle type', () {
+    final motorcycle = Vehicle(
+      id: 'm1',
+      name: 'Motorcycle',
+      type: VehicleType.motorcycle,
+      registeredAt: DateTime(2026, 1, 1),
+    );
+    final bicycle = Vehicle(
+      id: 'b1',
+      name: 'Bicycle',
+      type: VehicleType.bicycle,
+      registeredAt: DateTime(2026, 1, 1),
+    );
+
+    service.loadDefaultSchedules(motorcycle);
+    service.loadDefaultSchedules(bicycle);
+
+    expect(motorcycle.schedules, isNotEmpty);
+    expect(bicycle.schedules, isNotEmpty);
+    expect(
+      motorcycle.schedules.any((s) => s.taskName == 'Engine oil & oil filter'),
+      isTrue,
+    );
+    expect(
+      bicycle.schedules.any((s) => s.taskName == 'Chain stretch check'),
+      isTrue,
     );
   });
 }
