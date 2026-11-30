@@ -38,7 +38,7 @@ class MaintenanceSchedule {
   static List<MaintenanceSchedule> defaultsFor(VehicleType type) {
     if (type == VehicleType.motorcycle) {
       return [
-        MaintenanceSchedule('Drive chain', intervalKilometers: 500, maxIntervalKilometers: 1000),
+        MaintenanceSchedule('Drive chain (clean, lube & adjust slack)', intervalKilometers: 500, maxIntervalKilometers: 1000),
         MaintenanceSchedule('Tire pressure & tread check', intervalKilometers: 500, maxIntervalKilometers: 1000),
         MaintenanceSchedule('Break-in engine oil & oil filter', intervalKilometers: 1000),
         MaintenanceSchedule('Engine air filter - foam/cotton', intervalKilometers: 3000, maxIntervalKilometers: 5000),
