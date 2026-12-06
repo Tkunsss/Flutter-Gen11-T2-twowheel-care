@@ -4,7 +4,7 @@ import '../model/maintenance_schedule.dart';
 import '../model/maintenance_record.dart';
 
 class MaintenanceRecordService {
-  // Marks a maintenance task as completed and creates a record.
+  // Records a completed task and updates its schedule with the date and reading. schedule must belong to vehicle, and the supplied date and odometer
   MaintenanceRecord completeMaintenance({
     required Vehicle vehicle,
     required MaintenanceSchedule schedule,
@@ -49,7 +49,7 @@ class MaintenanceRecordService {
     return record;
   }
 
-  // Returns the vehicle's maintenance history without allowing changes to the list.
+  // Returns the vehicle's maintenance history as a read-only list.
   List<MaintenanceRecord> getMaintenanceHistory(Vehicle vehicle) {
     return List.unmodifiable(vehicle.maintenanceRecords);
   }

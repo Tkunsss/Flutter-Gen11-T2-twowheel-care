@@ -2,6 +2,10 @@
 import '../model/vehicle.dart';
 
 class OdometerService {
+  final Map<Vehicle, int> _previousReadings = {};
+
+  /// Updates a vehicle's odometer, allowing a lower reading only for rollover. Set rollover to true and provide maximumReading when the odometer
+
   void updateOdometer(
     Vehicle vehicle,
     int newReading, {
@@ -23,7 +27,7 @@ class OdometerService {
       }
     }
 
-    // Avoids writing the same reading again.
+    // Avoids writing the current reading again.
     if (newReading == vehicle.odometerKilometers) {
       return;
     }
@@ -38,9 +42,22 @@ class OdometerService {
       }
     }
 
+    _previousReadings[vehicle] = vehicle.odometerKilometers;
     vehicle.odometerKilometers = newReading;
   }
 
+  /// Reverts the vehicle's most recent odometer update. Can only undo one update per vehicle and throws if there is no update
+  void undoLastUpdate(Vehicle vehicle) {
+    final previousReading = _previousReadings.remove(vehicle);
+
+    if (previousReading == null) {
+      throw StateError('No odometer update is available to undo.');
+    }
+
+    vehicle.odometerKilometers = previousReading;
+  }
+
+  /// Returns the distance traveled between readings, including a rollover when maximumReading is provided.
   int calculateDistance({
     required int previousReading,
     required int currentReading,

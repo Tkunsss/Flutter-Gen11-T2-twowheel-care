@@ -1,1 +1,0 @@
-enum VehicleType { motorcycle, bicycle }

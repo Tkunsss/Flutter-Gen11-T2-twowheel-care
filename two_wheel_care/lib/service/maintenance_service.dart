@@ -7,6 +7,7 @@ enum MaintenanceStatus { upcoming, dueSoon, due, overdue }
 class MaintenanceService {
   static const int dueSoonKilometers = 200;
 
+  // Adds schedule to vehicle after validating its task and odometer data.
   void addMaintenanceTask({
     required Vehicle vehicle,
     required MaintenanceSchedule schedule,
@@ -31,6 +32,7 @@ class MaintenanceService {
     vehicle.maintenanceSchedules.add(schedule);
   }
 
+  // Removes schedule from vehicle, or throws if it is not attached.
   void deleteMaintenanceTask({
     required Vehicle vehicle,
     required MaintenanceSchedule schedule,
@@ -43,6 +45,7 @@ class MaintenanceService {
     vehicle.maintenanceSchedules.remove(schedule);
   }
 
+  // Returns the next service odometer from the last service reading and interval. Returns null when the schedule has no kilometer interval.
   int? calculateNextMaintenance(MaintenanceSchedule schedule) {
     // No interval means there is no next kilometer-based service reading.
     if (schedule.intervalKilometers == null) {
@@ -52,18 +55,19 @@ class MaintenanceService {
     return schedule.lastMaintenanceOdometer + schedule.intervalKilometers!;
   }
 
+  // Returns kilometers until the next service; a negative value means overdue. Returns null when the schedule has no kilometer interval.
   int? calculateRemainingKilometers({
     required Vehicle vehicle,
     required MaintenanceSchedule schedule,
   }) {
     final next = calculateNextMaintenance(schedule);
-
     // No next service reading means remaining distance cannot be calculated.
     if (next == null) return null;
 
     return next - vehicle.odometerKilometers;
   }
 
+  // Classifies the task as upcoming, due soon, due, or overdue for vehicle.
   MaintenanceStatus getMaintenanceStatus({
     required Vehicle vehicle,
     required MaintenanceSchedule schedule,

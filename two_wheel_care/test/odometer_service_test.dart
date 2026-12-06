@@ -24,6 +24,15 @@ void main() {
       expect(vehicle.odometerKilometers, 10500);
     });
 
+    test('Undo the most recent odometer update', () {
+      service.updateOdometer(vehicle, 10500);
+
+      service.undoLastUpdate(vehicle);
+
+      expect(vehicle.odometerKilometers, 10000);
+      expect(() => service.undoLastUpdate(vehicle), throwsStateError);
+    });
+
     test('Reject negative odometer', () {
       expect(() => service.updateOdometer(vehicle, -100), throwsArgumentError);
     });
