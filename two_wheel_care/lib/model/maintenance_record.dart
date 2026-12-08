@@ -1,4 +1,3 @@
-// Stores details of completed vehicle maintenance.
 class MaintenanceRecord {
   final int? id; // Stores the unique ID of the maintenance record.
   final String taskName; // Stores the name of the completed maintenance task.
@@ -12,4 +11,4 @@ class MaintenanceRecord {
     required this.maintenanceDate,
   });
 }
-// MaintenanceRecord = What has already been done.
+// MaintenanceRecord = What has already been add.

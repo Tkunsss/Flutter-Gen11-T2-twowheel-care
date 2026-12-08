@@ -1,4 +1,3 @@
-// Defines a vehicle and its maintenance schedules and records.
 import 'maintenance_record.dart';
 import 'maintenance_schedule.dart';
 

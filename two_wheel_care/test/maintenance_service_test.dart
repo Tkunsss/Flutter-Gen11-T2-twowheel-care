@@ -79,5 +79,78 @@ void main() {
 
       expect(vehicle.maintenanceSchedules, isEmpty);
     });
+
+    test('Show health message when fewer than five tasks are registered', () {
+      expect(
+        service.getVehicleHealthMessage(vehicle),
+        MaintenanceService.insufficientTasksHealthMessage,
+      );
+      expect(service.getVehicleHealthPercentage(vehicle), isNull);
+
+      for (var i = 0; i < 4; i++) {
+        service.addMaintenanceTask(
+          vehicle: vehicle,
+          schedule: MaintenanceSchedule(
+            taskName: 'Task $i',
+            lastMaintenanceOdometer: 10000,
+          ),
+        );
+      }
+
+      expect(
+        service.getVehicleHealthMessage(vehicle),
+        MaintenanceService.insufficientTasksHealthMessage,
+      );
+      expect(service.getVehicleHealthPercentage(vehicle), isNull);
+    });
+
+    test('Do not show health message with five tasks', () {
+      for (var i = 0; i < 5; i++) {
+        service.addMaintenanceTask(
+          vehicle: vehicle,
+          schedule: MaintenanceSchedule(
+            taskName: 'Task $i',
+            lastMaintenanceOdometer: 10000,
+          ),
+        );
+      }
+      expect(service.getVehicleHealthMessage(vehicle), isNull);
+    });
+
+    test('Calculate health percentage from maintenance task statuses', () {
+      final schedules = [
+        MaintenanceSchedule(
+          taskName: 'Upcoming',
+          intervalKilometers: 6000,
+          lastMaintenanceOdometer: 10000,
+        ),
+        MaintenanceSchedule(
+          taskName: 'Due soon',
+          intervalKilometers: 5100,
+          lastMaintenanceOdometer: 10000,
+        ),
+        MaintenanceSchedule(
+          taskName: 'Due',
+          intervalKilometers: 5000,
+          lastMaintenanceOdometer: 10000,
+        ),
+        MaintenanceSchedule(
+          taskName: 'Overdue',
+          intervalKilometers: 4900,
+          lastMaintenanceOdometer: 10000,
+        ),
+        MaintenanceSchedule(
+          taskName: 'Upcoming too',
+          intervalKilometers: 7000,
+          lastMaintenanceOdometer: 10000,
+        ),
+      ];
+
+      for (final item in schedules) {
+        service.addMaintenanceTask(vehicle: vehicle, schedule: item);
+      }
+
+      expect(service.getVehicleHealthPercentage(vehicle), 65);
+    });
   });
 }

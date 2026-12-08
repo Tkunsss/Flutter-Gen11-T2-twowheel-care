@@ -1,4 +1,3 @@
-// Defines a maintenance task and its service interval.
 class MaintenanceSchedule {
   final int? id; // Stores the unique ID of the maintenance schedule
   final String taskName; // Stores the name of the maintenance task.
@@ -13,4 +12,4 @@ class MaintenanceSchedule {
     this.lastMaintenanceDate,
   });
 }
-// MaintenanceSchedule = What needs to be done.
+// MaintenanceSchedule = What needs to be add.

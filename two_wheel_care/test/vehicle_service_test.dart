@@ -20,7 +20,7 @@ void main() {
       );
 
       expect(vehicle.vehicleName, 'Honda Click');
-      expect(service.vehicles.length, 1);
+      expect(service.getVehicle(), same(vehicle));
     });
 
     test('Reject an empty vehicle name', () {

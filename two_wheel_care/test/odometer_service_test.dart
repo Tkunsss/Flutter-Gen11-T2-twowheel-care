@@ -63,6 +63,18 @@ void main() {
       );
     });
 
+    test('Reject invalid rollover metadata for an unchanged reading', () {
+      expect(
+        () => service.updateOdometer(
+          vehicle,
+          vehicle.odometerKilometers,
+          rollover: true,
+          maximumReading: 0,
+        ),
+        throwsArgumentError,
+      );
+    });
+
     test('Calculate normal distance', () {
       final distance = service.calculateDistance(
         previousReading: 10000,

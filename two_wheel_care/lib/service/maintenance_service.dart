@@ -6,6 +6,40 @@ enum MaintenanceStatus { upcoming, dueSoon, due, overdue }
 
 class MaintenanceService {
   static const int dueSoonKilometers = 200;
+  static const int minimumTasksForVehicleHealth = 5;
+  static const String insufficientTasksHealthMessage =
+      'Need at least 5 tasks to show vehicle health';
+
+  // Returns the message to show when a vehicle has too few tasks for health.
+  String? getVehicleHealthMessage(Vehicle vehicle) {
+    if (vehicle.maintenanceSchedules.length < minimumTasksForVehicleHealth) {
+      return insufficientTasksHealthMessage;
+    }
+
+    return null;
+  }
+
+  // Returns the average task-health percentage, or null when there are too few tasks.
+  int? getVehicleHealthPercentage(Vehicle vehicle) {
+    final schedules = vehicle.maintenanceSchedules;
+    if (schedules.length < minimumTasksForVehicleHealth) {
+      return null;
+    }
+
+    int totalScore = 0;
+    for (final schedule in schedules) {
+      final status = getMaintenanceStatus(vehicle: vehicle, schedule: schedule);
+
+      totalScore += switch (status) {
+        MaintenanceStatus.upcoming => 100,
+        MaintenanceStatus.dueSoon => 75,
+        MaintenanceStatus.due => 50,
+        MaintenanceStatus.overdue => 0,
+      };
+    }
+
+    return (totalScore / schedules.length).round(); // .round() converts number that has ( . ) to (int),
+  }
 
   // Adds schedule to vehicle after validating its task and odometer data.
   void addMaintenanceTask({
@@ -81,22 +115,19 @@ class MaintenanceService {
     if (remaining == null) {
       return MaintenanceStatus.upcoming;
     }
-
-    // A negative distance means the vehicle has passed the next service point.
-    if (remaining < 0) {
-      return MaintenanceStatus.overdue;
-    }
-
     // Zero remaining distance means the task is due now.
     if (remaining == 0) {
       return MaintenanceStatus.due;
     }
-
+    // A negative distance means the vehicle has passed the next service point.
+    if (remaining < 0) {
+      return MaintenanceStatus.overdue;
+    }
     // Marks the task due soon when it is within the configured threshold.
     if (remaining <= dueSoonKilometers) {
       return MaintenanceStatus.dueSoon;
     }
-
+    
     return MaintenanceStatus.upcoming;
   }
 }

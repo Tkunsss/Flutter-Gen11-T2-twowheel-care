@@ -15,21 +15,20 @@ class MaintenanceRecordService {
     if (!vehicle.maintenanceSchedules.contains(schedule)) {
       throw StateError('Maintenance task does not exist.');
     }
-    
+
     // Checks whether the maintenance odometer is within a valid range.
     if (odometerKilometers < schedule.lastMaintenanceOdometer ||
         odometerKilometers > vehicle.odometerKilometers) {
       throw ArgumentError('Invalid maintenance odometer.');
     }
-    // 40,000km ≤ odometer ≤ 52,500 km
-    // example schedule.lastMaintenanceOdometer = 40,000 km vehicle.odometerKilometers = 52,500 km
-    
+    // last ≤ odometer ≤ current km
+
     // Prevents recording a maintenance date in the future.
     if (maintenanceDate.isAfter(DateTime.now())) {
       throw ArgumentError('Maintenance date cannot be in the future.');
     }
 
-    // Prevents the maintenance date from being earlier than the previous record.
+    // check the last maintenance date. Prevents the maintenance date from being earlier than the previous record.
     if (schedule.lastMaintenanceDate != null &&
         maintenanceDate.isBefore(schedule.lastMaintenanceDate!)) {
       throw ArgumentError('Maintenance date cannot go backwards.');
