@@ -1,80 +1,116 @@
 // Updates vehicle odometer readings and calculates traveled distance.
 import '../model/vehicle.dart';
+import '../model/odometer_record.dart';
 
 class OdometerService {
-  final Map<Vehicle, int> _previousReadings = {};
+  // Stores the reading before the latest update for each motorcycle.
+  final Map<Motorcycle, OdometerRecord> _previousReadings = {};
 
-  // Updates a vehicle's odometer, allowing a lower reading only for rollover. Set rollover to true and provide maximumReading when the odometer
-  void updateOdometer(
-    Vehicle vehicle,
-    int newReading, { // extra settings
+  int _nextRecordId = 1;
+
+  // Updates a motorcycle's odometer.
+  // For rollover, set rollover to true and provide maximumReading.
+  OdometerRecord updateOdometer(
+    Motorcycle motorcycle,
+    int newReading, {
     bool rollover = false,
     int? maximumReading,
+    DateTime? recordedDate,
   }) {
-    // Rejects readings that cannot be valid odometer values.
+    final oldRecord = motorcycle.currentOdometer;
+    final oldReading = oldRecord.odometerKilometers;
+
     if (newReading < 0) {
       throw ArgumentError('Odometer cannot be negative.');
     }
-    // Checks the supplied maximum and reading before accepting rollover data.
-    if (rollover && maximumReading != null) {
-      // check the maximum is zero or negative or less than the vehicle’s current reading or new reading 10000 > maximum reading 9999
-      if (maximumReading <= 0 ||
-          maximumReading < vehicle.odometerKilometers ||
-          newReading > maximumReading) {
+
+    if (newReading == oldReading) {
+      throw ArgumentError('New odometer reading must be different.');
+    }
+
+    if (newReading < oldReading && (!rollover || maximumReading == null)) {
+      throw ArgumentError('Odometer cannot decrease without a valid rollover.');
+    }
+
+    if (rollover) {
+      if (maximumReading == null ||
+          maximumReading <= 0 ||
+          oldReading > maximumReading ||
+          newReading > maximumReading ||
+          newReading >= oldReading) {
         throw ArgumentError('Invalid rollover reading.');
       }
     }
-    // Avoids writing the current reading again.
-    if (newReading == vehicle.odometerKilometers) {
-      return;
-    }
-    // check if newReading is less than the current and rollover is off or maximumReading is missing
-    if (newReading < vehicle.odometerKilometers) {
-      if (!rollover || maximumReading == null) {
-        throw ArgumentError(
-          'Odometer cannot decrease without a valid rollover.',
-        );
-      }
-    }
-    // save the old reading, then update the vehicle:
-    _previousReadings[vehicle] = vehicle.odometerKilometers;
-    vehicle.odometerKilometers = newReading;
+
+    final distance = calculateDistance(
+      previousReading: oldReading,
+      currentReading: newReading,
+      maximumReading: rollover ? maximumReading : null,
+    );
+
+    final newRecord = OdometerRecord(
+      id: _nextRecordId++,
+      odometerKilometers: newReading,
+      totalKilometers: oldRecord.totalKilometers + distance,
+      recordedDate: recordedDate ?? DateTime.now(),
+    );
+
+    _previousReadings[motorcycle] = oldRecord;
+    motorcycle.currentOdometer = newRecord;
+    motorcycle.odometerHistory.add(newRecord);
+
+    return newRecord;
   }
 
-  // Reverts the vehicle's most recent odometer update. Can only undo one update per vehicle and throws if there is no update
-  void undoLastUpdate(Vehicle vehicle) {
-    final previousReading = _previousReadings.remove(
-      vehicle,
-    ); // make it not undo twice
+  // Reverts the most recent odometer update.
+  void undoLastUpdate(Motorcycle motorcycle) {
+    final previousReading = _previousReadings.remove(motorcycle);
+
     if (previousReading == null) {
       throw StateError('No odometer update is available to undo.');
     }
 
-    vehicle.odometerKilometers = previousReading;
+    if (motorcycle.odometerHistory.isNotEmpty &&
+        identical(
+          motorcycle.odometerHistory.last,
+          motorcycle.currentOdometer,
+        )) {
+      motorcycle.odometerHistory.removeLast();
+    }
+
+    motorcycle.currentOdometer = previousReading;
   }
 
-  // Returns the distance traveled between readings, including a rollover when maximumReading is provided.
+  // Returns the distance traveled between two physical readings.
   int calculateDistance({
     required int previousReading,
     required int currentReading,
     int? maximumReading,
   }) {
-    // Rejects invalid negative odometer readings.
     if (previousReading < 0 || currentReading < 0) {
       throw ArgumentError('Odometer readings cannot be negative.');
     }
-    // Uses subtraction when the reading has not rolled over.
+
     if (currentReading >= previousReading) {
       return currentReading - previousReading;
     }
-    // Ensures both readings are within the supplied rollover maximum.
+
     if (maximumReading == null ||
+        maximumReading <= 0 ||
         previousReading > maximumReading ||
         currentReading > maximumReading) {
       throw ArgumentError('Invalid odometer rollover.');
     }
-    // Adds the distance before and after the odometer rolled over.
-    return (maximumReading - previousReading) +
-        currentReading + 1; // avoid steping on 0
+
+    return (maximumReading - previousReading) + currentReading + 1;
+  }
+
+  // Returns a read-only view of the motorcycle's odometer history.
+  List<OdometerRecord> getOdometerHistory(Motorcycle motorcycle) {
+    return List.unmodifiable(motorcycle.odometerHistory);
+  }
+
+  bool canUndo(Motorcycle motorcycle) {
+    return _previousReadings.containsKey(motorcycle);
   }
 }

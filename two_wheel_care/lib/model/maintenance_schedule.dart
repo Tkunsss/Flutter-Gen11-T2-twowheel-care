@@ -1,15 +1,49 @@
+import 'odometer_record.dart';
+
+enum MaintenanceTaskStatus { upcoming, inProgress, completed }
+
 class MaintenanceSchedule {
-  final int? id; // Stores the unique ID of the maintenance schedule
-  final String taskName; // Stores the name of the maintenance task.
-  final int? intervalKilometers; // Stores the kilometer interval for the next maintenance.
-  int lastMaintenanceOdometer; // Stores the odometer reading when the last maintenance was completed.
-  DateTime? lastMaintenanceDate; // Stores the date when the last maintenance was completed.
+  final int id;
+  final String taskName;
+  final int? intervalKilometers;
+
+  // Physical odometer reading when this task was first added.
+  final int startingOdometer;
+
+  // distance at the time task was first added.
+  final int startingTotalKilometers;
+
+  final DateTime? startingDate;
+  MaintenanceTaskStatus status;
+
+  // Stores the odometer reading with each completed service.
+  final List<OdometerRecord> maintenanceRecords = [];
+
   MaintenanceSchedule({
-    this.id,
+    required this.id,
     required this.taskName,
     this.intervalKilometers,
-    required this.lastMaintenanceOdometer,
-    this.lastMaintenanceDate,
-  });
+    required OdometerRecord startingOdometerRecord,
+    this.startingDate,
+    this.status = MaintenanceTaskStatus.upcoming,
+  }) : startingOdometer = startingOdometerRecord.odometerKilometers,
+       startingTotalKilometers = startingOdometerRecord.totalKilometers;
+
+  int get lastMaintenanceOdometer {
+    return maintenanceRecords.isEmpty
+        ? startingOdometer
+        : maintenanceRecords.last.odometerKilometers;
+  }
+
+  int get lastMaintenanceTotalKilometers {
+    return maintenanceRecords.isEmpty
+        ? startingTotalKilometers
+        : maintenanceRecords.last.totalKilometers;
+  }
+
+  DateTime? get lastMaintenanceDate {
+    return maintenanceRecords.isEmpty
+        ? startingDate
+        : maintenanceRecords.last.recordedDate;
+  }
 }
-// MaintenanceSchedule = What needs to be add.

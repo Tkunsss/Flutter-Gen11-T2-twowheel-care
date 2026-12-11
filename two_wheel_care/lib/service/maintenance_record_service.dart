@@ -1,27 +1,31 @@
 // Records completed maintenance and retrieves a vehicle's maintenance history.
 import '../model/vehicle.dart';
 import '../model/maintenance_schedule.dart';
-import '../model/maintenance_record.dart';
+import '../model/odometer_record.dart';
+import 'odometer_service.dart';
 
 class MaintenanceRecordService {
+  final OdometerService _odometerService;
+  int _nextRecordId = 1;
+
+  MaintenanceRecordService({OdometerService? odometerService})
+    : _odometerService = odometerService ?? OdometerService();
+
   // Records a completed task and updates its schedule with the date and reading. schedule must belong to vehicle, and the supplied date and odometer
-  MaintenanceRecord completeMaintenance({
+  OdometerRecord completeMaintenance({
     required Vehicle vehicle,
+    required Motorcycle motorcycle,
     required MaintenanceSchedule schedule,
     required int odometerKilometers,
     required DateTime maintenanceDate,
+    bool rollover = false,
+    int? maximumReading,
   }) {
     // Checks whether the maintenance task belongs to this vehicle.
-    if (!vehicle.maintenanceSchedules.contains(schedule)) {
+    if (!vehicle.motorcycles.contains(motorcycle) ||
+        !motorcycle.maintenanceSchedules.contains(schedule)) {
       throw StateError('Maintenance task does not exist.');
     }
-
-    // Checks whether the maintenance odometer is within a valid range.
-    if (odometerKilometers < schedule.lastMaintenanceOdometer ||
-        odometerKilometers > vehicle.odometerKilometers) {
-      throw ArgumentError('Invalid maintenance odometer.');
-    }
-    // last ≤ odometer ≤ current km
 
     // Prevents recording a maintenance date in the future.
     if (maintenanceDate.isAfter(DateTime.now())) {
@@ -34,24 +38,42 @@ class MaintenanceRecordService {
       throw ArgumentError('Maintenance date cannot go backwards.');
     }
 
+    if (odometerKilometers < motorcycle.currentOdometer.odometerKilometers) {
+      if (!rollover || maximumReading == null) {
+        throw ArgumentError('Invalid maintenance odometer.');
+      }
+    }
+
+    if (odometerKilometers != motorcycle.currentOdometer.odometerKilometers) {
+      _odometerService.updateOdometer(
+        motorcycle,
+        odometerKilometers,
+        rollover: rollover,
+        maximumReading: maximumReading,
+        recordedDate: maintenanceDate,
+      );
+    }
+
+    final current = motorcycle.currentOdometer;
+
     // Creates a record for the completed maintenance task.
-    final record = MaintenanceRecord(
-      taskName: schedule.taskName,
-      odometerKilometers: odometerKilometers,
-      maintenanceDate: maintenanceDate,
+    final record = OdometerRecord(
+      id: _nextRecordId++,
+      odometerKilometers: current.odometerKilometers,
+      totalKilometers: current.totalKilometers,
+      recordedDate: maintenanceDate,
     );
 
-    // Adds the new record to the vehicle's maintenance history.
-    vehicle.maintenanceRecords.add(record);
+    // Adds the record to this maintenance task's history.
+    schedule.maintenanceRecords.add(record);
 
-    // Updates the schedule with the latest maintenance information.
-    schedule.lastMaintenanceOdometer = odometerKilometers;
-    schedule.lastMaintenanceDate = maintenanceDate;
+    // The latest odometer and date come from the newest maintenance record.
+    schedule.status = MaintenanceTaskStatus.completed;
     return record;
   }
 
-  // Returns the vehicle's maintenance history as a read-only list.
-  List<MaintenanceRecord> getMaintenanceHistory(Vehicle vehicle) {
-    return List.unmodifiable(vehicle.maintenanceRecords);
+  // Returns one maintenance task's history as a read-only list.
+  List<OdometerRecord> getMaintenanceHistory(MaintenanceSchedule schedule) {
+    return List.unmodifiable(schedule.maintenanceRecords);
   }
 }
